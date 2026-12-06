@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="한국어 읽기">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -39,11 +40,11 @@ button:disabled{opacity:.6}
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const err=document.getElementById('err'),btn=document.getElementById('go');
 async function openApp(ck){const k=await crypto.subtle.importKey('raw',u8(ck),'AES-GCM',false,['decrypt']);
- const buf=await (await fetch('app.enc',{cache:'no-cache'})).arrayBuffer();
+ let buf;try{buf=await (await fetch('app.enc',{cache:'no-cache'})).arrayBuffer()}catch(x){throw new Error('net')}
  const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,0,12)},k,new Uint8Array(buf,12)));
  document.open();document.write(html);document.close()}
 let stored=null;try{stored=localStorage.getItem('kr-ck')||sessionStorage.getItem('kr-ck')}catch(e){}
-if(stored){openApp(stored).catch(()=>{try{localStorage.removeItem('kr-ck');sessionStorage.removeItem('kr-ck')}catch(e){}document.body.style.visibility='visible'});document.body.style.visibility='hidden'}
+if(stored){openApp(stored).catch(x=>{if(x.message==='net')err.textContent='You\'re offline and the reader isn\'t saved on this device yet. Connect once to open it.';else try{localStorage.removeItem('kr-ck');sessionStorage.removeItem('kr-ck')}catch(e){}document.body.style.visibility='visible'});document.body.style.visibility='hidden'}
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();err.textContent='';btn.disabled=true;btn.textContent='Opening…';
  try{const kj=await (await fetch('key.json',{cache:'no-cache'})).json().catch(()=>null);
   if(!kj)throw new Error('setup');
@@ -52,7 +53,8 @@ document.getElementById('f').addEventListener('submit',async e=>{e.preventDefaul
   let ck;try{ck=b64(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(kj.iv)},wk,u8(kj.data)))}catch(x){throw new Error('pw')}
   try{(document.getElementById('rm').checked?localStorage:sessionStorage).setItem('kr-ck',ck)}catch(x){}
   await openApp(ck)}
- catch(x){err.textContent=x.message==='pw'?'That password isn\'t right.':x.message==='setup'?'This site has no password set yet (key.json is missing).':'Something went wrong loading the reader.';btn.disabled=false;btn.textContent='Open'}});
+ catch(x){err.textContent=x.message==='net'?'You\'re offline. Connect once to open the reader on this device.':x.message==='pw'?'That password isn\'t right.':x.message==='setup'?'This site has no password set yet (key.json is missing).':'Something went wrong loading the reader.';btn.disabled=false;btn.textContent='Open'}});
 }
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{if(r.active)r.active.postMessage('fill-audio')}).catch(()=>{});
 </script>
 </body></html>
