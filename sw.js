@@ -2,7 +2,7 @@
    Pages and the reader (index.html, app.enc, key.json) come from the network first, so updates show up right away,
    with the cached copy as the fallback offline. Audio, icons and fonts come from the cache first and refresh in the background.
    When audio files are added or renamed, update the AUDIO list below (new files are also cached the first time they play). */
-const CACHE='kr-offline-v8';
+const CACHE='kr-offline-v9';
 const CORE=['./','index.html','app.enc','key.json','manifest.webmanifest','favicon.png','apple-touch-icon.png','icon-192.png','icon-512.png'];
 const AUDIO=['audio/st0.enc','audio/st1.enc','audio/st10.enc','audio/st11.enc','audio/st12.enc','audio/st13.enc','audio/st14.enc','audio/st15.enc','audio/st16.enc','audio/st17.enc','audio/st18.enc','audio/st19.enc','audio/st2.enc','audio/st20.enc','audio/st21.enc','audio/st22.enc','audio/st3.enc','audio/st4.enc','audio/st5.enc','audio/st6.enc','audio/st7.enc','audio/st8.enc','audio/st9.enc','audio/w0.enc','audio/w1.enc','audio/w2.enc','audio/w3.enc','audio/w4.enc','audio/w5.enc','audio/w6.enc','audio/w7.enc','audio/w8.enc','audio/w9.enc','audio/wa.enc','audio/wb.enc','audio/wc.enc','audio/wd.enc','audio/we.enc','audio/wf.enc'];
 const FRESH=/\/(index\.html|app\.enc|key\.json|manifest\.webmanifest)?$/;
