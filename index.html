@@ -40,11 +40,12 @@ button:disabled{opacity:.6}
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const err=document.getElementById('err'),btn=document.getElementById('go');
 async function openApp(ck){const k=await crypto.subtle.importKey('raw',u8(ck),'AES-GCM',false,['decrypt']);
- let buf;try{buf=await (await fetch('app.enc',{cache:'no-cache'})).arrayBuffer()}catch(x){throw new Error('net')}
+ let buf;try{const r=await fetch('app.enc',{cache:'no-cache'});if(!r.ok)throw 0;buf=await r.arrayBuffer()}catch(x){throw new Error('net')}
  const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,0,12)},k,new Uint8Array(buf,12)));
  document.open();document.write(html);document.close()}
 let stored=null;try{stored=localStorage.getItem('kr-ck')||sessionStorage.getItem('kr-ck')}catch(e){}
-if(stored){openApp(stored).catch(x=>{if(x.message==='net')err.textContent='You\'re offline and the reader isn\'t saved on this device yet. Connect once to open it.';else try{localStorage.removeItem('kr-ck');sessionStorage.removeItem('kr-ck')}catch(e){}document.body.style.visibility='visible'});document.body.style.visibility='hidden'}
+/* a failed load never forgets this device's saved login: only "Lock this device" or a new password replaces it */
+if(stored){openApp(stored).catch(x=>{err.textContent=x.message==='net'?'The reader didn\'t load. Check your connection and open this page again. You\'re still signed in on this device.':'The reader didn\'t open. Reload the page, or enter the password if this keeps happening.';document.body.style.visibility='visible'});document.body.style.visibility='hidden'}
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();err.textContent='';btn.disabled=true;btn.textContent='Opening…';
  try{const kj=await (await fetch('key.json',{cache:'no-cache'})).json().catch(()=>null);
   if(!kj)throw new Error('setup');
